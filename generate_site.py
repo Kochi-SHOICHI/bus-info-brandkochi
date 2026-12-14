@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""bus.info.brandkochi.jp 用 静的サイト生成
+2社の公式GTFSを取得し、今日から30日分の統合時刻表JSONとHTMLを site/ に出力する。
+GitHub Actionsで毎日実行し、Cloudflare Pagesへデプロイする想定。
+"""
+import json, os, urllib.request
+from datetime import datetime, timedelta
+from build import FEEDS, JST, parse_feed
+
+GTFS_URLS = {
+    "とさでん交通": "https://api.gtfs-data.jp/v2/organizations/tosaden-kotsu/feeds/GTFS-Tosadentraffic_Airportbus/files/feed.zip?rid=current",
+    "高知駅前観光": "https://api.gtfs-data.jp/v2/organizations/kochi-ekimae-kanko/feeds/GTFS-Ekimae_Airportbus/files/feed.zip?rid=current",
+}
+DAYS = 30
+
+def fetch_feeds():
+    for company, path, _ in FEEDS:
+        req = urllib.request.Request(GTFS_URLS[company], headers={"User-Agent": "bus.info.brandkochi.jp timetable builder"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = r.read()
+        if len(data) < 5000:
+            raise RuntimeError(f"{company}: GTFSが小さすぎる ({len(data)} bytes)")
+        with open(path, "wb") as f:
+            f.write(data)
+        print(f"{company}: {len(data)} bytes")
+
+def main():
+    fetch_feeds()
+    today = datetime.now(JST).date()
+    days, metas = {}, None
+    for i in range(DAYS):
+        target = today + timedelta(days=i)
+        trips, day_metas = [], []
+        for company, path, url in FEEDS:
+            meta, feed_trips = parse_feed(company, path, url, target)
+            day_metas.append(meta); trips.extend(feed_trips)
+        trips.sort(key=lambda t: t["from_dep"])
+        days[target.isoformat()] = {
+            "to_airport": [t for t in trips if t["direction"] == "to_airport"],
+            "to_city": [t for t in trips if t["direction"] == "to_city"],
+        }
+        if metas is None:
+            metas = day_metas
+    # 検証: 今日の便数が異常に少なければ失敗させ、前回デプロイを保持する
+    first = days[today.isoformat()]
+    assert len(first["to_airport"]) >= 20 and len(first["to_city"]) >= 20, "便数が異常"
+    data = {"generated_at": datetime.now(JST).isoformat(timespec="seconds"),
+            "feeds": metas, "days": days}
+    os.makedirs("site", exist_ok=True)
+    with open("site/data.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    with open("site/index.html", "w", encoding="utf-8") as f:
+        f.write(HTML)
+    print(f"site/ 生成完了: {DAYS}日分, 今日 空港行き{len(first['to_airport'])}便 市内行き{len(first['to_city'])}便")
+
+HTML = r"""<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高知空港連絡バス 統合時刻表 | bus.info.brandkochi.jp</title>
+<meta name="description" content="とさでん交通と高知駅前観光、2社の高知龍馬空港連絡バスを時刻順に統合した非公式時刻表。毎日自動更新。">
+<link rel="canonical" href="https://bus.info.brandkochi.jp/">
+<style>
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;margin:0;background:#f7f5ef;color:#1c2b33}
+header{background:#0f5e73;color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:20px}header p{margin:6px 0 0;font-size:13px;opacity:.92}
+main{max-width:760px;margin:0 auto;padding:16px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button,input[type=date]{font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid #b9cdd2;background:#fff}
+button.active{background:#0f5e73;color:#fff;border-color:#0f5e73}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #e5e0d2;text-align:left;white-space:nowrap}
+th{background:#eef4f5}
+tr.next{background:#fff6d8;font-weight:bold}
+tr.past{opacity:.45}
+.badge{font-size:11px;padding:2px 7px;border-radius:10px;color:#fff}
+.tosaden{background:#2b7a9e}.ekimae{background:#c94f4f}
+.via{color:#667;font-size:12px}
+.wrap{overflow-x:auto}
+footer{font-size:12px;color:#556;padding:16px;line-height:1.8;max-width:760px;margin:0 auto}
+</style></head><body>
+<header><h1>高知空港連絡バス 統合時刻表</h1>
+<p>とさでん交通＋高知駅前観光を時刻順に統合（非公式・毎日自動更新）</p></header>
+<main>
+<div class="controls">
+<input type="date" id="date">
+<button id="btn-airport" class="active">空港行き</button>
+<button id="btn-city">市内行き</button>
+</div>
+<div class="wrap"><table id="tbl"></table></div>
+</main>
+<footer id="foot"></footer>
+<script>
+let DATA=null, dir='to_airport';
+const $=id=>document.getElementById(id);
+function todayJST(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function nowHM(){const d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(11,16)}
+function render(){
+  const date=$('date').value, day=DATA.days[date];
+  const cols = dir==='to_airport'
+    ? [['高知駅バスターミナル','高知駅BT発'],['はりまや橋','はりまや橋発'],['高知龍馬空港','空港着']]
+    : [['高知龍馬空港','空港発'],['はりまや橋観光バスターミナル','はりまや橋着'],['高知駅バスターミナル','高知駅BT着']];
+  let h='<tr><th>運行会社</th>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'<th>経由</th></tr>';
+  if(!day){$('tbl').innerHTML=h+'<tr><td colspan="5">この日のデータはまだありません</td></tr>';return}
+  const isToday=date===todayJST(), now=nowHM(); let nextMarked=false;
+  for(const t of day[dir]){
+    let cls='';
+    if(isToday){ if(t.from_dep<now) cls='past'; else if(!nextMarked){cls='next';nextMarked=true} }
+    const badge=t.company==='とさでん交通'?'tosaden':'ekimae';
+    h+='<tr class="'+cls+'"><td><span class="badge '+badge+'">'+t.company+'</span></td>'
+      +cols.map(c=>'<td>'+(t.key_stops[c[0]]?t.key_stops[c[0]].dep:'—')+'</td>').join('')
+      +'<td class="via">'+t.via+'経由</td></tr>';
+  }
+  $('tbl').innerHTML=h;
+}
+$('btn-airport').onclick=()=>{dir='to_airport';$('btn-airport').classList.add('active');$('btn-city').classList.remove('active');render()};
+$('btn-city').onclick=()=>{dir='to_city';$('btn-city').classList.add('active');$('btn-airport').classList.remove('active');render()};
+$('date').onchange=render;
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  const dates=Object.keys(d.days).sort();
+  $('date').min=dates[0];$('date').max=dates[dates.length-1];
+  $('date').value=dates.includes(todayJST())?todayJST():dates[0];
+  $('foot').innerHTML='出典：'+d.feeds.map(f=>f.company+' 公式GTFS（'+f.feed_version+'）').join('／')+'（CC BY 4.0）'
+    +'<br>最終更新：'+d.generated_at.replace('T',' ').slice(0,16)
+    +'<br>本サイトは株式会社ブランド高知が運営する非公式時刻表です。空港発の便は航空便の遅延に合わせて出発が遅れる場合があります。最新情報は各社公式サイトでご確認ください。'
+    +'<br><a href="https://www.tosaden.co.jp/">とさでん交通</a>／<a href="https://kochiekimaekanko.jp/airportbus/">高知駅前観光</a>';
+  render();
+});
+</script></body></html>
+"""
+
+if __name__ == "__main__":
+    main()
