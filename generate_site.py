@@ -57,6 +57,7 @@ HTML = r"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>高知空港連絡バス 統合時刻表 | bus.info.brandkochi.jp</title>
+<meta name="author" content="Shoichi Nakajima">
 <meta name="description" content="とさでん交通と高知駅前観光、2社の高知龍馬空港連絡バスを時刻順に統合した非公式時刻表。毎日自動更新。">
 <link rel="canonical" href="https://bus.info.brandkochi.jp/">
 <style>
@@ -120,9 +121,10 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   const dates=Object.keys(d.days).sort();
   $('date').min=dates[0];$('date').max=dates[dates.length-1];
   $('date').value=dates.includes(todayJST())?todayJST():dates[0];
-  $('foot').innerHTML='出典：'+d.feeds.map(f=>f.company+' 公式GTFS（'+f.feed_version+'）').join('／')+'（CC BY 4.0）'
+  $('foot').innerHTML='本サイトは、とさでん交通・高知駅前観光が公開する公式GTFSデータを、ライセンス（CC BY 4.0）に準拠して取得・加工し、2社分を時刻順に統合して提供しています。'
+    +'<br>出典：'+d.feeds.map(f=>f.company+' 公式GTFS（'+f.feed_version+'）').join('／')
     +'<br>最終更新：'+d.generated_at.replace('T',' ').slice(0,16)
-    +'<br>本サイトは株式会社ブランド高知が運営する非公式時刻表です。空港発の便は航空便の遅延に合わせて出発が遅れる場合があります。最新情報は各社公式サイトでご確認ください。'
+    +'<br>運営：株式会社ブランド高知（制作：Shoichi Nakajima）。本サイトは非公式時刻表です。空港発の便は航空便の遅延に合わせて出発が遅れる場合があります。最新情報は各社公式サイトでご確認ください。'
     +'<br><a href="https://www.tosaden.co.jp/">とさでん交通</a>／<a href="https://kochiekimaekanko.jp/airportbus/">高知駅前観光</a>';
   render();
 });
