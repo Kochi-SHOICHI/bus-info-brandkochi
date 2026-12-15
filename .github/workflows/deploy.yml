@@ -2,9 +2,12 @@ name: 統合時刻表を毎日更新してCloudflare Pagesへデプロイ
 
 on:
   schedule:
-    # 毎日 04:00 JST = 前日 19:00 UTC
-    - cron: "0 19 * * *"
+    # 毎日 04:17 JST = 前日 19:17 UTC（毎時0分は混雑で欠落しやすいためずらす）
+    - cron: "17 19 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   deploy:
@@ -22,3 +25,15 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy site --project-name=bus-info-brandkochi
+      - name: 月1回heartbeat（publicリポジトリの60日無活動によるschedule自動停止を防ぐ）
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(TZ=Asia/Tokyo date +%d)" = "01" ]; then
+            mkdir -p .github
+            TZ=Asia/Tokyo date '+%Y-%m-%d' > .github/heartbeat.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/heartbeat.txt
+            git diff --cached --quiet || git commit -m "heartbeat: schedule維持"
+            git push
+          fi
