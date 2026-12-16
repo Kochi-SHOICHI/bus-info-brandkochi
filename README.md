@@ -27,3 +27,17 @@ Cloudflare Pagesで公開する。完全無料構成（GitHub Actions + Cloudfla
 - 非公式であること・出典・最終更新日時をページに明記している
 - ライセンス確認済み（2026-12-14、GTFSデータリポジトリ）：両社の空港連絡バスGTFSとも CC BY 4.0。ページ出典に「CC BY 4.0」を明記済み
 - 空港発の便は航空便遅延で出発が遅れる場合がある（ページにも明記）
+
+## ドメイン・SEO（2026-12-16）
+
+- Cloudflare Pagesプロジェクト `bus-info-brandkochi` にカスタムドメイン
+  `bus.info.brandkochi.jp` を追加済み（status: pending / CNAME record not set）。
+  有効化には Xserver DNS への CNAME 1件追加が必要：
+  ホスト名 `bus.info` / 種別 CNAME / 内容 `bus-info-brandkochi.pages.dev` / TTL 3600（既定で可）
+- SEO：title/description最適化、OGP/Twitterカード、JSON-LD（WebSite/WebPage/FAQPage）、
+  `robots.txt` と `sitemap.xml` を generate_site.py が生成する。canonicalは
+  https://bus.info.brandkochi.jp/ 。
+- CNAME反映後にやること：HTTPS表示確認 → Google Search Consoleに
+  `bus.info.brandkochi.jp`（URLプレフィックス）を登録し、所有権確認
+  （HTMLタグ方式ならタグを generate_site.py の head に追加して再デプロイ、
+  DNS方式ならXserverにTXTレコード追加）→ sitemap.xml を送信。

@@ -51,15 +51,58 @@ def main():
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     with open("site/index.html", "w", encoding="utf-8") as f:
         f.write(HTML)
+    with open("site/robots.txt", "w", encoding="utf-8") as f:
+        f.write(ROBOTS)
+    with open("site/sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(SITEMAP.format(lastmod=today.isoformat()))
     print(f"site/ 生成完了: {DAYS}日分, 今日 空港行き{len(first['to_airport'])}便 市内行き{len(first['to_city'])}便")
+
+ROBOTS = """User-agent: *
+Allow: /
+
+Sitemap: https://bus.info.brandkochi.jp/sitemap.xml
+"""
+
+SITEMAP = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://bus.info.brandkochi.jp/</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+"""
 
 HTML = r"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>高知空港連絡バス 統合時刻表 | bus.info.brandkochi.jp</title>
+<title>高知空港バス時刻表｜高知龍馬空港連絡バス統合時刻表（高知駅・はりまや橋）</title>
 <meta name="author" content="Shoichi Nakajima">
-<meta name="description" content="とさでん交通と高知駅前観光、2社の高知龍馬空港連絡バスを時刻順に統合した時刻表。公式GTFSデータ準拠・毎日自動更新。">
+<meta name="description" content="高知龍馬空港（高知空港）への連絡バス時刻表。とさでん交通と高知駅前観光の2社分を時刻順に統合し、高知駅バスターミナル・はりまや橋発の空港行きと、空港発の市内行きを1つの表で確認できます。公式GTFSデータ準拠・毎日自動更新。">
+<meta name="keywords" content="高知空港,高知龍馬空港,連絡バス,空港バス,時刻表,高知駅,はりまや橋,とさでん交通,高知駅前観光">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f5e73">
 <link rel="canonical" href="https://bus.info.brandkochi.jp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="高知空港連絡バス 統合時刻表">
+<meta property="og:title" content="高知空港バス時刻表｜高知龍馬空港連絡バス統合時刻表">
+<meta property="og:description" content="とさでん交通と高知駅前観光、2社の高知龍馬空港連絡バスを時刻順に統合。高知駅・はりまや橋⇔高知空港の発着時刻を1つの表で。">
+<meta property="og:url" content="https://bus.info.brandkochi.jp/">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="高知空港バス時刻表｜高知龍馬空港連絡バス統合時刻表">
+<meta name="twitter:description" content="2社の高知龍馬空港連絡バスを時刻順に統合した時刻表。公式GTFSデータ準拠・毎日自動更新。">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"高知空港連絡バス 統合時刻表","url":"https://bus.info.brandkochi.jp/","inLanguage":"ja","publisher":{"@type":"Organization","name":"株式会社ブランド高知"}},
+{"@type":"WebPage","name":"高知空港バス時刻表｜高知龍馬空港連絡バス統合時刻表（高知駅・はりまや橋）","url":"https://bus.info.brandkochi.jp/","inLanguage":"ja","about":"高知龍馬空港連絡バスの統合時刻表"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"高知龍馬空港への連絡バスはどの会社が運行していますか？","acceptedAnswer":{"@type":"Answer","text":"とさでん交通と高知駅前観光の2社が運行しています。本サイトでは2社の時刻表を時刻順に統合して表示しています。"}},
+{"@type":"Question","name":"高知市内から高知空港行きのバスはどこから乗れますか？","acceptedAnswer":{"@type":"Answer","text":"高知駅バスターミナル、はりまや橋などから乗車できます。本サイトの空港行き表示で、高知駅バスターミナル発・はりまや橋発・高知龍馬空港着の時刻を確認できます。"}},
+{"@type":"Question","name":"この時刻表は公式サイトですか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。各バス会社・空港の公式サイトではありません。とさでん交通・高知駅前観光が公開する公式GTFSデータを、ライセンス（CC BY 4.0）に準拠して取得・加工し、毎日自動更新しています。最新情報は各社公式サイトでご確認ください。"}}
+]}]}
+</script>
 <style>
 body{font-family:-apple-system,'Hiragino Sans',sans-serif;margin:0;background:#f7f5ef;color:#1c2b33}
 header{background:#0f5e73;color:#fff;padding:20px 16px}
@@ -77,10 +120,11 @@ tr.past{opacity:.45}
 .tosaden{background:#2b7a9e}.ekimae{background:#c94f4f}
 .via{color:#667;font-size:12px}
 .wrap{overflow-x:auto}
+section{margin-top:20px;font-size:14px;line-height:1.8}section h2{font-size:16px}
 footer{font-size:12px;color:#556;padding:16px;line-height:1.8;max-width:760px;margin:0 auto}
 </style></head><body>
 <header><h1>高知空港連絡バス 統合時刻表</h1>
-<p>とさでん交通＋高知駅前観光を時刻順に統合（毎日自動更新）</p></header>
+<p>高知龍馬空港⇔高知駅・はりまや橋｜とさでん交通＋高知駅前観光を時刻順に統合（毎日自動更新）</p></header>
 <main>
 <div class="controls">
 <input type="date" id="date">
@@ -88,8 +132,14 @@ footer{font-size:12px;color:#556;padding:16px;line-height:1.8;max-width:760px;ma
 <button id="btn-city">市内行き</button>
 </div>
 <div class="wrap"><table id="tbl"></table></div>
+<section>
+<h2>高知龍馬空港連絡バス時刻表について</h2>
+<p>高知龍馬空港（高知空港）と高知市内を結ぶ連絡バスは、とさでん交通と高知駅前観光の2社が運行しています。会社ごとに時刻表が分かれているため、本サイトでは2社の公式GTFSデータをライセンス（CC BY 4.0）に準拠して取得・加工し、空港行き（高知駅バスターミナル発・はりまや橋発→高知龍馬空港着）と市内行き（高知龍馬空港発→はりまや橋・高知駅バスターミナル着）を時刻順に統合して表示しています。日付を選ぶと、その日の発着時刻を確認できます。時刻表は毎日自動更新されます。</p>
+<p>空港発の便は、航空便の遅延に合わせて出発が遅れる場合があります。運賃や最新のダイヤは、各バス会社の公式サイトでご確認ください。</p>
+</section>
+<noscript><p>時刻表の表示にはJavaScriptが必要です。各社の公式サイトでも時刻表を確認できます。</p></noscript>
 </main>
-<footer id="foot"></footer>
+<footer id="foot">本サイトは、とさでん交通・高知駅前観光が公開する公式GTFSデータを、ライセンス（CC BY 4.0）に準拠して取得・加工し、2社分を時刻順に統合して提供しています。<br>運営：株式会社ブランド高知（制作：Shoichi Nakajima）。各バス会社・空港の公式サイトではありません。<br><a href="https://www.tosaden.co.jp/">とさでん交通</a>／<a href="https://kochiekimaekanko.jp/airportbus/">高知駅前観光</a></footer>
 <script>
 let DATA=null, dir='to_airport';
 const $=id=>document.getElementById(id);
