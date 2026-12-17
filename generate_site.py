@@ -119,6 +119,8 @@ tr.past{opacity:.45}
 .badge{font-size:11px;padding:2px 7px;border-radius:10px;color:#fff}
 .tosaden{background:#2b7a9e}.ekimae{background:#c94f4f}
 .via{color:#667;font-size:12px}
+.via-toubu{color:#000;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.legend{font-size:12px;color:#334;margin:8px 0 0}
 .wrap{overflow-x:auto}
 section{margin-top:20px;font-size:14px;line-height:1.8}section h2{font-size:16px}
 footer{font-size:12px;color:#556;padding:16px;line-height:1.8;max-width:760px;margin:0 auto}
@@ -131,11 +133,11 @@ footer{font-size:12px;color:#556;padding:16px;line-height:1.8;max-width:760px;ma
 <button id="btn-airport" class="active">空港行き</button>
 <button id="btn-city">市内行き</button>
 </div>
+<p class="legend"><span class="via-toubu">東部自動車道経由</span> は下線で表示しています。</p>
 <div class="wrap"><table id="tbl"></table></div>
 <section>
 <h2>高知龍馬空港連絡バス時刻表について</h2>
-<p>高知龍馬空港（高知空港）と高知市内を結ぶ連絡バスは、とさでん交通と高知駅前観光の2社が運行しています。会社ごとに時刻表が分かれているため、本サイトでは2社の公式GTFSデータをライセンス（CC BY 4.0）に準拠して取得・加工し、空港行き（高知駅バスターミナル発・はりまや橋発→高知龍馬空港着）と市内行き（高知龍馬空港発→はりまや橋・高知駅バスターミナル着）を時刻順に統合して表示しています。日付を選ぶと、その日の発着時刻を確認できます。時刻表は毎日自動更新されます。</p>
-<p>空港発の便は、航空便の遅延に合わせて出発が遅れる場合があります。運賃や最新のダイヤは、各バス会社の公式サイトでご確認ください。</p>
+<p>高知龍馬空港（高知空港）と高知市内を結ぶ連絡バスは、とさでん交通と高知駅前観光の2社が運行しています。会社ごとに時刻表が分かれているため、本サイトでは空港行き（高知駅バスターミナル発・はりまや橋発→高知龍馬空港着）と市内行き（高知龍馬空港発→はりまや橋・高知駅バスターミナル着）を時刻順に統合して表示しています。日付を選ぶと、その日の発着時刻を確認できます。</p>
 </section>
 <noscript><p>時刻表の表示にはJavaScriptが必要です。各社の公式サイトでも時刻表を確認できます。</p></noscript>
 </main>
@@ -159,7 +161,7 @@ function render(){
     const badge=t.company==='とさでん交通'?'tosaden':'ekimae';
     h+='<tr class="'+cls+'"><td><span class="badge '+badge+'">'+t.company+'</span></td>'
       +cols.map(c=>'<td>'+(t.key_stops[c[0]]?t.key_stops[c[0]].dep:'—')+'</td>').join('')
-      +'<td class="via">'+t.via+'経由</td></tr>';
+      +(t.via==='東部自動車道' ? '<td class="via-toubu">東部自動車道経由</td>' : '<td class="via">'+(t.via?t.via+'経由':'—')+'</td>')+'</tr>';
   }
   $('tbl').innerHTML=h;
 }
