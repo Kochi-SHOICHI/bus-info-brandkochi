@@ -141,7 +141,7 @@ footer{font-size:12px;color:#556;padding:16px;line-height:1.8;max-width:760px;ma
 </section>
 <noscript><p>時刻表の表示にはJavaScriptが必要です。各社の公式サイトでも時刻表を確認できます。</p></noscript>
 </main>
-<footer id="foot">本サイトは、とさでん交通・高知駅前観光が公開する公式GTFSデータを、ライセンス（CC BY 4.0）に準拠して取得・加工し、2社分を時刻順に統合して提供しています。<br>運営：株式会社ブランド高知（制作：Shoichi Nakajima）。各バス会社・空港の公式サイトではありません。<br><a href="https://www.tosaden.co.jp/">とさでん交通</a>／<a href="https://kochiekimaekanko.jp/airportbus/">高知駅前観光</a></footer>
+<footer id="foot">本サイトは、とさでん交通・高知駅前観光が公開する公式GTFSデータを、ライセンス（CC BY 4.0）に準拠して取得・加工し、2社分を時刻順に統合して提供しています。<br>運営：<a href="https://brandkochi.jp/">株式会社ブランド高知</a>（制作：<a href="https://facebook.com/nakajimasyo1">Shoichi Nakajima</a>）。各バス会社・空港の公式サイトではありません。<br><a href="https://www.tosaden.co.jp/">とさでん交通</a>／<a href="https://kochiekimaekanko.jp/airportbus/">高知駅前観光</a></footer>
 <script>
 let DATA=null, dir='to_airport';
 const $=id=>document.getElementById(id);
@@ -176,7 +176,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   $('foot').innerHTML='本サイトは、とさでん交通・高知駅前観光が公開する公式GTFSデータを、ライセンス（CC BY 4.0）に準拠して取得・加工し、2社分を時刻順に統合して提供しています。'
     +'<br>出典：'+d.feeds.map(f=>f.company+' 公式GTFS（'+f.feed_version+'）').join('／')
     +'<br>最終更新：'+d.generated_at.replace('T',' ').slice(0,16)
-    +'<br>運営：株式会社ブランド高知（制作：Shoichi Nakajima）。各バス会社・空港の公式サイトではありません。空港発の便は航空便の遅延に合わせて出発が遅れる場合があります。最新情報は各社公式サイトでご確認ください。'
+    +'<br>運営：<a href="https://brandkochi.jp/">株式会社ブランド高知</a>（制作：<a href="https://facebook.com/nakajimasyo1">Shoichi Nakajima</a>）。各バス会社・空港の公式サイトではありません。空港発の便は航空便の遅延に合わせて出発が遅れる場合があります。最新情報は各社公式サイトでご確認ください。'
     +'<br><a href="https://www.tosaden.co.jp/">とさでん交通</a>／<a href="https://kochiekimaekanko.jp/airportbus/">高知駅前観光</a>';
   render();
 });
