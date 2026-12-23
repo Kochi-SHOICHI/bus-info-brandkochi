@@ -83,6 +83,7 @@ HTML = r"""<!DOCTYPE html>
 <meta name="keywords" content="高知空港,高知龍馬空港,連絡バス,空港バス,時刻表,高知駅,はりまや橋,とさでん交通,高知駅前観光">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0f5e73">
+<meta name="google-site-verification" content="v0JqivUHinqHTLNCj8EbA3E6-SOHJxBaz8lLfopcryo" />
 <link rel="canonical" href="https://bus.info.brandkochi.jp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="高知空港連絡バス 統合時刻表">
